@@ -1,8 +1,7 @@
 namespace BookHive.Models;
 
-public class Review : IComparable<Review>
+public class Review : BaseEntity, IComparable<Review>
 {
-    public int Id { get; set; }
     public int UserId { get; set; }
     public string OpenLibraryBookId { get; set; }
     public string BookTitle { get; set; }
