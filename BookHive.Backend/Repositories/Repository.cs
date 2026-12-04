@@ -1,11 +1,12 @@
 using System.Linq.Expressions;
 using BookHive.Backend.Data;
+using BookHive.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace BookHive.Backend.Repositories;
 
 public abstract class Repository<TEntity> : IRepository<TEntity>
-    where TEntity : class
+    where TEntity : BaseEntity
 {
     protected readonly BookHiveDbContext _context;
 

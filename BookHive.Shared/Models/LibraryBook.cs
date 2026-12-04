@@ -1,8 +1,7 @@
 namespace BookHive.Models;
 
-public class LibraryBook
+public class LibraryBook : BaseEntity
 {
-    public int Id { get; set; }
     public int UserId { get; set; }
     public string OpenLibraryBookId { get; set; }
     public ReadingStatus Status { get; set; }

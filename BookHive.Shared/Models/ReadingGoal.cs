@@ -1,8 +1,7 @@
 namespace BookHive.Models;
 
-public class ReadingGoal
+public class ReadingGoal : BaseEntity
 {
-    public int Id { get; set; }
     public int UserId { get; set; }
     public GoalPeriod Period { get; set; }
     public int TargetBooks { get; set; }
