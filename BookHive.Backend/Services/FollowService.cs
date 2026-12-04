@@ -1,5 +1,7 @@
 using BookHive.Backend.Repositories;
 using BookHive.Models;
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace BookHive.Services;
 
@@ -30,8 +32,16 @@ public class FollowService : IFollowService
             return;
         }
 
-        _followRepository.Add(followerId, followeeId);
-        await _followRepository.SaveAsync();
+         _followRepository.Add(followerId, followeeId);
+
+        try
+        {
+            await _followRepository.SaveAsync();
+        }
+        catch (DbUpdateException ex) when (IsUniqueViolation(ex))
+        {
+            // a parallel request already saved the same follow, nothing left to do
+        }
     }
 
     // unfollowing someone you do not follow does nothing (no error)
@@ -39,9 +49,18 @@ public class FollowService : IFollowService
     {
         bool removed = await _followRepository.RemoveAsync(followerId, followeeId);
 
-        if (removed)
+        if (!removed)
+        {
+            return;
+        }
+
+        try
         {
             await _followRepository.SaveAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            // a parallel request already removed the same follow, nothing left to do
         }
     }
 
@@ -78,5 +97,13 @@ public class FollowService : IFollowService
         {
             throw new KeyNotFoundException("User was not found.");
         }
+    }
+
+    private static bool IsUniqueViolation(DbUpdateException exception)
+    {
+        return exception.InnerException is PostgresException
+        {
+            SqlState: PostgresErrorCodes.UniqueViolation
+        };
     }
 }

@@ -1,6 +1,8 @@
 using BookHive.Backend.Repositories;
 using BookHive.Models;
 using BookHive.Services;
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace BookHive.Tests.UnitTests.Services;
 
@@ -104,5 +106,46 @@ public class FollowServiceTests
 
         Assert.Equal(5, followers);
         Assert.Equal(3, following);
+    }
+
+    [Fact]
+    public async Task FollowAsync_WhenSaveHitsUniqueViolation_DoesNotThrow()
+    {
+        _followRepositorySubstitute.UserExistsAsync(FolloweeId).Returns(true);
+        _followRepositorySubstitute.IsFollowingAsync(FollowerId, FolloweeId).Returns(false);
+
+        var uniqueViolation = new DbUpdateException(
+            "duplicate",
+            new PostgresException("duplicate key", "ERROR", "ERROR", PostgresErrorCodes.UniqueViolation));
+        _followRepositorySubstitute.SaveAsync().Returns(Task.FromException(uniqueViolation));
+
+        await _service.FollowAsync(FollowerId, FolloweeId);
+
+        await _followRepositorySubstitute.Received(1).SaveAsync();
+    }
+
+    [Fact]
+    public async Task FollowAsync_WhenSaveFailsForAnotherReason_Rethrows()
+    {
+        _followRepositorySubstitute.UserExistsAsync(FolloweeId).Returns(true);
+        _followRepositorySubstitute.IsFollowingAsync(FollowerId, FolloweeId).Returns(false);
+
+        _followRepositorySubstitute.SaveAsync()
+            .Returns(Task.FromException(new DbUpdateException("other failure")));
+
+        await Assert.ThrowsAsync<DbUpdateException>(() =>
+            _service.FollowAsync(FollowerId, FolloweeId));
+    }
+
+    [Fact]
+    public async Task UnfollowAsync_WhenAlreadyRemovedByParallelRequest_DoesNotThrow()
+    {
+        _followRepositorySubstitute.RemoveAsync(FollowerId, FolloweeId).Returns(true);
+        _followRepositorySubstitute.SaveAsync()
+            .Returns(Task.FromException(new DbUpdateConcurrencyException("already removed")));
+
+        await _service.UnfollowAsync(FollowerId, FolloweeId);
+
+        await _followRepositorySubstitute.Received(1).SaveAsync();
     }
 }
