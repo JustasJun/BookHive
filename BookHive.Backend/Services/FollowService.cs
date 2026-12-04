@@ -32,7 +32,7 @@ public class FollowService : IFollowService
             return;
         }
 
-         _followRepository.Add(followerId, followeeId);
+        _followRepository.Add(followerId, followeeId);
 
         try
         {
