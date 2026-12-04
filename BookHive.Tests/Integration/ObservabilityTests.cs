@@ -6,7 +6,7 @@ namespace BookHive.Tests.Integration;
 public class ObservabilityTests
 {
     [Fact]
-    public async Task Get_Heath_ReturnsOk()
+    public async Task Get_HealthLive_ReturnsOk()
     {
         await using var factory = new BackendFactory();
         using HttpClient client = factory.CreateClient();
