@@ -1,0 +1,31 @@
+using System.Net;
+using BookHive.Tests.Helpers;
+
+namespace BookHive.Tests.Integration;
+
+public class ObservabilityTests
+{
+    [Fact]
+    public async Task Get_Heath_ReturnsOk()
+    {
+        await using var factory = new BackendFactory();
+        using HttpClient client = factory.CreateClient();
+
+        HttpResponseMessage response = await client.GetAsync("/health/live");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Get_Metrics_ReturnsPrometheusTextFormat()
+    {
+        await using var factory = new BackendFactory();
+        using HttpClient client = factory.CreateClient();
+
+        HttpResponseMessage response = await client.GetAsync("/metrics");
+        string body = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("# TYPE", body);
+    }
+}

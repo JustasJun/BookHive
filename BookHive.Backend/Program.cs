@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Authorization;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using BookHive.Backend.Observability;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -108,7 +109,7 @@ builder.Services.AddOpenTelemetry()
         .AddPrometheusExporter());
 
 builder.Services.AddHealthChecks()
-    .AddDbContextCheck<BookHiveDbContext>();
+    .AddDbContextCheck<BookHiveDbContext>(tags: new[] { "ready" });
 
 var app = builder.Build();
 
@@ -122,7 +123,14 @@ app.MapControllers();
 app.MapHub<PresenceHub>("/hubs/presence");
 
 app.MapPrometheusScrapingEndpoint();   // /metrics
-app.MapHealthChecks("/health");
+app.MapHealthChecks("/health/live", new HealthCheckOptions
+{
+    Predicate = _ => false
+});
+app.MapHealthChecks("/health/ready", new HealthCheckOptions
+{
+    Predicate = check => check.Tags.Contains("ready")
+});
 
 app.Services.GetRequiredService<BookHiveMetrics>();
 
