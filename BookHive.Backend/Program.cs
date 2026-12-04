@@ -7,6 +7,10 @@ using Microsoft.IdentityModel.Tokens;
 using BookHive.Backend.Hubs;
 using BookHive.Services;
 using Microsoft.AspNetCore.Authorization;
+using OpenTelemetry.Metrics;
+using OpenTelemetry.Resources;
+using BookHive.Backend.Observability;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -21,6 +25,8 @@ builder.Services
     .AddBookHiveRepositories()
     .AddBookHiveServices()
     .AddOpenLibraryClient();
+
+builder.Services.AddSingleton<BookHiveMetrics>();
 
 
 var jwtKey = builder.Configuration["Jwt:Key"]
@@ -93,6 +99,18 @@ builder.Services.AddCors(options =>
               .AllowAnyHeader());
 });
 
+builder.Services.AddOpenTelemetry()
+    .WithMetrics(metrics => metrics
+        .SetResourceBuilder(ResourceBuilder.CreateDefault().AddService("bookhive-backend"))
+        .AddMeter(BookHiveMetrics.MeterName)
+        .AddAspNetCoreInstrumentation()
+        .AddHttpClientInstrumentation()
+        .AddRuntimeInstrumentation()
+        .AddPrometheusExporter());
+
+builder.Services.AddHealthChecks()
+    .AddDbContextCheck<BookHiveDbContext>(tags: new[] { "ready" });
+
 var app = builder.Build();
 
 app.UseCors("AllowFrontend");
@@ -103,6 +121,18 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.MapHub<PresenceHub>("/hubs/presence");
+
+app.MapPrometheusScrapingEndpoint();   // /metrics
+app.MapHealthChecks("/health/live", new HealthCheckOptions
+{
+    Predicate = _ => false
+});
+app.MapHealthChecks("/health/ready", new HealthCheckOptions
+{
+    Predicate = check => check.Tags.Contains("ready")
+});
+
+app.Services.GetRequiredService<BookHiveMetrics>();
 
 app.Run();
 
