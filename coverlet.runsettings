@@ -6,7 +6,7 @@
         <Configuration>
           <Format>cobertura</Format>
           <ExcludeByFile>**/Migrations/**/*.cs,**/*.cshtml</ExcludeByFile>
-          <Exclude>[*]AspNetCoreGeneratedDocument.*</Exclude>
+          <Exclude>[*]AspNetCoreGeneratedDocument.*,[*]Microsoft.AspNetCore.OpenApi.Generated.*</Exclude>
         </Configuration>
       </DataCollector>
     </DataCollectors>
