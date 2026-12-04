@@ -113,6 +113,13 @@ builder.Services.AddHealthChecks()
 
 var app = builder.Build();
 
+if (!app.Environment.IsEnvironment("Testing"))
+{
+    using IServiceScope scope = app.Services.CreateScope();
+    BookHiveDbContext db = scope.ServiceProvider.GetRequiredService<BookHiveDbContext>();
+    await db.Database.MigrateAsync();
+}
+
 app.UseCors("AllowFrontend");
 
 app.UseAuthentication();
