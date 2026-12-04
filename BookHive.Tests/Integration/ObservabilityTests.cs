@@ -28,4 +28,16 @@ public class ObservabilityTests
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Contains("# TYPE", body);
     }
+
+    [Fact]
+    public async Task Get_Metrics_ContainsOnlineUsersGauge()
+    {
+        await using var factory = new BackendFactory();
+        using HttpClient client = factory.CreateClient();
+
+        HttpResponseMessage response = await client.GetAsync("/metrics");
+        string body = await response.Content.ReadAsStringAsync();
+
+        Assert.Contains("bookhive_online_users", body);
+    }
 }
