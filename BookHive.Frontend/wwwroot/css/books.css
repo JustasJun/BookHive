@@ -33,6 +33,7 @@
 }
 
 .search-button {
+    font-family: inherit;
     padding: 0.65rem 1.5rem;
     background-color: var(--color-brand);
     border: none;
@@ -67,6 +68,7 @@
 
 .dropdown-toggle,
 #sortBySelect {
+    font-family: inherit;
     width: 100%;
     padding: 0.6rem 2rem 0.6rem 1rem;
     background: var(--color-card);
@@ -177,22 +179,67 @@
     box-shadow: 0 2px 8px rgba(75, 46, 43, 0.2);
 }
 
+.book-card button,
+.book-card select,
+.book-card .write-review-btn {
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.2;
+    height: 2.5rem;
+    box-sizing: border-box;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
 .book-actions {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 0.5rem;
     margin-top: 0.75rem;
 }
 
-.add-to-library-btn,
-.write-review-btn {
-    padding: 0.5rem 1rem;
+.reading-status-form {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    max-width: none;
+}
+
+.reading-status-form label,
+.reading-status-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+.reading-status-select {
+    min-width: 170px;
+    padding: 0 2rem 0 0.9rem;
+    background: var(--color-card);
     border: 1px solid var(--color-brand);
-    border-radius: 6px;
-    font-size: 0.9rem;
-    font-weight: 600;
-    line-height: 1.2;
-    cursor: pointer;
+    color: var(--color-brand);
+    font-weight: 500;
+}
+
+.reading-status-select:focus {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+}
+
+.add-to-library-btn,
+.write-review-btn,
+.remove-from-library-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 1rem;
+    border: 1px solid var(--color-brand);
     transition: background-color 0.15s ease, color 0.15s ease;
 }
 
@@ -213,7 +260,6 @@
 }
 
 .write-review-btn {
-    display: inline-block;
     background: var(--color-brand);
     color: #fff;
     text-decoration: none;
@@ -225,17 +271,12 @@
 }
 
 .remove-from-library-btn {
-    padding: 0.3rem 0.65rem;
     background: var(--color-card);
-    border: 1px solid #b3261e;
-    border-radius: 6px;
+    border-color: #b3261e;
     color: #b3261e;
-    font-size: 0.8rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background-color 0.15s ease, color 0.15s ease;
 }
+
 .remove-from-library-btn:hover {
-    background-color: #b3261e;
+    background: #b3261e;
     color: #fff;
 }

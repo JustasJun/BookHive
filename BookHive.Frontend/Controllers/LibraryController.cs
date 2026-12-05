@@ -39,13 +39,19 @@ public class LibraryController : Controller
     }
 
     [HttpPost]
-    public async Task<IActionResult> MarkAsRead(string bookId)
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ChangeStatus(string bookId, ReadingStatus status)
     {
         string? userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
         if (userId == null)
         {
             return RedirectToAction("Login", "Account");
+        }
+
+        if (string.IsNullOrWhiteSpace(bookId) || !Enum.IsDefined(status))
+        {
+            return BadRequest();
         }
 
         var client = _httpClientFactory.CreateClient("BackendApi");
@@ -55,10 +61,15 @@ public class LibraryController : Controller
             new
             {
                 bookId,
-                status = "Read"
+                status = status.ToString()
             });
 
-        if (response.IsSuccessStatusCode)
+        if (!response.IsSuccessStatusCode)
+        {
+            return StatusCode((int)response.StatusCode);
+        }
+
+        if (status == ReadingStatus.Read)
         {
             var goalResponse = await client.GetAsync("api/goals/progress");
 

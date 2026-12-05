@@ -4,6 +4,13 @@
 
 @{
     ViewData["Title"] = "My Library";
+    string StatusLabel(ReadingStatus status) => status switch
+    {
+        ReadingStatus.WantToRead => "Want to read",
+        ReadingStatus.CurrentlyReading => "Currently reading",
+        ReadingStatus.Read => "Read",
+        _ => status.ToString()
+    };
 }
 
 @section Styles {
@@ -25,27 +32,29 @@ else
                 <div class="book-info">
                     <h3>@item.Book.Title</h3>
                     <p>Author: @item.Book.Author</p>
-                    <p>Status: @item.Status</p>
+                    <p>Status: @StatusLabel(item.Status)</p>
 
                     @if (item.IsFavorite)
                     {
                         <p>Favorite ❤️</p>
                     }
 
-                    @if (item.Status != ReadingStatus.Read)
-                    {
-                        <form asp-action="MarkAsRead" method="post">
-                            <input type="hidden" name="bookId" value="@item.Book.Id" />
-                            <button type="submit">Mark as read ✓</button>
-                        </form>
-                    }
-                    else
-                    {
-                        <p>✓ Read</p>
-                    }
-
                     <div class="book-actions">
-                        <button class="remove-from-library-btn" data-book-id="@item.Book.Id">
+                        <form asp-action="ChangeStatus" method="post" class="reading-status-form">
+                            <input type="hidden" name="bookId" value="@item.Book.Id" />
+                            <label for="status-@item.Book.Id">Reading status</label>
+                            <select id="status-@item.Book.Id" name="status" class="reading-status-select">
+                                 @foreach (var status in Enum.GetValues<ReadingStatus>())
+                                {
+                                    <option value="@status" selected="@(status == item.Status)">
+                                        @StatusLabel(status)
+                                    </option>
+                                }
+                            </select>
+                            <button type="submit" class="add-to-library-btn">Save status</button>
+                        </form>
+
+                        <button type="button" class="remove-from-library-btn" data-book-id="@item.Book.Id">
                             Remove from library
                         </button>
                     </div>
