@@ -17,7 +17,8 @@ public class LibraryController : Controller
         _httpClientFactory = httpClientFactory;
     }
 
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(
+        bool all = false, ReadingStatus? filterStatus = null)
     {
         string? userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
@@ -26,11 +27,29 @@ public class LibraryController : Controller
             return RedirectToAction("Login", "Account");
         }
 
+        if (filterStatus.HasValue && !Enum.IsDefined(filterStatus.Value))
+        {
+            return BadRequest();
+        }
+
+        ViewData["ShowAllBooks"] = all;
+        ViewData["FilterStatus"] = filterStatus;
+
         try
         {
             var client = _httpClientFactory.CreateClient("BackendApi");
             var books = await client.GetFromJsonAsync<List<LibraryBookDetails>>("api/library");
-            return View(books ?? new List<LibraryBookDetails>());
+            List<LibraryBookDetails> libraryBooks =
+                books ?? new List<LibraryBookDetails>();
+
+            if (all && filterStatus.HasValue)
+            {
+                libraryBooks = libraryBooks
+                    .Where(book => book.Status == filterStatus.Value)
+                    .ToList();
+            }
+
+            return View(libraryBooks);
         }
         catch (Exception)
         {
@@ -40,7 +59,11 @@ public class LibraryController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> ChangeStatus(string bookId, ReadingStatus status)
+    public async Task<IActionResult> ChangeStatus(
+        string bookId,
+        ReadingStatus status,
+        bool all = false,
+        ReadingStatus? filterStatus = null)
     {
         string? userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
@@ -85,7 +108,7 @@ public class LibraryController : Controller
             }
         }
 
-        return RedirectToAction(nameof(Index));
+        return RedirectToAction(nameof(Index), new { all, filterStatus });
     }
 
     [HttpGet]

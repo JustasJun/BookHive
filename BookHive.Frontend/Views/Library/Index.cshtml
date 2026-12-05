@@ -3,7 +3,10 @@
 @Html.AntiForgeryToken()
 
 @{
-    ViewData["Title"] = "My Library";
+    bool showAllBooks = ViewData["ShowAllBooks"] as bool? == true;
+    ReadingStatus? filterStatus = ViewData["FilterStatus"] as ReadingStatus?;
+    var recentBooks = Model.TakeLast(8).Reverse().ToList();
+    ViewData["Title"] = "My books";
     string StatusLabel(ReadingStatus status) => status switch
     {
         ReadingStatus.WantToRead => "Want to read",
@@ -17,11 +20,79 @@
     <link rel="stylesheet" href="~/css/books.css" asp-append-version="true" />
 }
 
-<h1>My Library</h1>
+@if (showAllBooks)
+{
+    <a asp-action="Index" class="library-back-link">Go back</a>
+}
+
+<h1>My books</h1>
+
+@if (showAllBooks && filterStatus.HasValue)
+{
+    <h2>@StatusLabel(filterStatus.Value)</h2>
+}
 
 @if (Model.Count == 0)
 {
-    <p>Your library is empty.</p>
+    <p>
+        @(showAllBooks && filterStatus.HasValue
+            ? "No books in this category yet."
+            : "Your library is empty.")
+    </p>
+}
+else if (!showAllBooks)
+{
+    <section class="bookshelf-section" aria-labelledby="bookshelf-title">
+        <h2 id="bookshelf-title">Recently added</h2>
+        <div class="bookshelf" aria-label="Your eight most recently added books">
+            @foreach (var item in recentBooks)
+            {
+                <figure class="bookshelf-book">
+                    <img src="@item.Book.Cover.Url"
+                         alt="@item.Book.Title cover" />
+                </figure>
+            }
+        </div>
+        <div class="bookshelf-footer">
+            <a asp-action="Index" asp-route-all="true" class="bookshelf-link">
+                View all books
+            </a>
+        </div>
+    </section>
+
+    @foreach (var status in Enum.GetValues<ReadingStatus>())
+    {
+        var statusBooks = Model.Where(item => item.Status == status).ToList();
+        var headingId = $"bookshelf-{status}";
+
+        <section class="bookshelf-section" aria-labelledby="@headingId">
+            <h2 id="@headingId">@StatusLabel(status)</h2>
+            <div class="bookshelf" aria-label="@StatusLabel(status) books">
+                @if (statusBooks.Count == 0)
+                {
+                    <p class="bookshelf-empty">No books in this category yet.</p>
+                }
+                else
+                {
+                    @foreach (var item in statusBooks)
+                    {
+                        <figure class="bookshelf-book">
+                            <img src="@item.Book.Cover.Url"
+                                 alt="@item.Book.Title cover" />
+                        </figure>
+                    }
+                }
+            </div>
+            <div class="bookshelf-footer">
+                <a asp-action="Index"
+                   asp-route-all="true"
+                   asp-route-filterStatus="@status"
+                   class="bookshelf-link">
+                    View all books
+                </a>
+            </div>
+        </section>
+    }
 }
 else
 {
@@ -40,11 +111,14 @@ else
                     }
 
                     <div class="book-actions">
-                        <form asp-action="ChangeStatus" method="post" class="reading-status-form">
+                        <form asp-action="ChangeStatus" method="post"
+                              asp-route-all="@showAllBooks"
+                              asp-route-filterStatus="@filterStatus"
+                              class="reading-status-form">
                             <input type="hidden" name="bookId" value="@item.Book.Id" />
                             <label for="status-@item.Book.Id">Reading status</label>
                             <select id="status-@item.Book.Id" name="status" class="reading-status-select">
-                                 @foreach (var status in Enum.GetValues<ReadingStatus>())
+                                @foreach (var status in Enum.GetValues<ReadingStatus>())
                                 {
                                     <option value="@status" selected="@(status == item.Status)">
                                         @StatusLabel(status)

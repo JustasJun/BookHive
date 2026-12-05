@@ -179,6 +179,69 @@
     box-shadow: 0 2px 8px rgba(75, 46, 43, 0.2);
 }
 
+.library-back-link {
+    display: inline-block;
+    margin-bottom: 1rem;
+    color: var(--color-brand-dark);
+    font-weight: 600;
+    text-decoration: none;
+    font-size: 1.2rem;
+}
+
+.library-back-link:hover {
+    text-decoration: underline;
+}
+
+.bookshelf-section {
+    margin-top: 1.5rem;
+}
+
+.bookshelf-section h2 {
+    margin-bottom: 1rem;
+    color: var(--color-brand-dark);
+}
+
+.bookshelf {
+    display: flex;
+    align-items: flex-end;
+    gap: 1rem;
+    overflow-x: auto;
+    padding: 1rem 1rem 0.75rem;
+    border-bottom: 7px solid var(--color-surface-dark);
+    box-shadow: 0 4px 0 rgba(75, 46, 43, 0.16);
+}
+
+.bookshelf-book {
+    flex: 0 0 90px;
+    margin: 0;
+}
+
+.bookshelf-book img {
+    display: block;
+    width: 90px;
+    height: 130px;
+    object-fit: cover;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 4px 4px 0 0;
+    box-shadow: 0 2px 8px rgba(75, 46, 43, 0.2);
+}
+
+.bookshelf-footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 1rem;
+}
+
+.bookshelf-link {
+    color: var(--color-brand-dark);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.bookshelf-link:hover {
+    text-decoration: underline;
+}
+
 .book-card button,
 .book-card select,
 .book-card .write-review-btn {
