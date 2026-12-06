@@ -17,7 +17,8 @@ public class LibraryController : Controller
         _httpClientFactory = httpClientFactory;
     }
 
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(
+        bool all = false, ReadingStatus? filterStatus = null)
     {
         string? userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
@@ -26,11 +27,29 @@ public class LibraryController : Controller
             return RedirectToAction("Login", "Account");
         }
 
+        if (filterStatus.HasValue && !Enum.IsDefined(filterStatus.Value))
+        {
+            return BadRequest();
+        }
+
+        ViewData["ShowAllBooks"] = all;
+        ViewData["FilterStatus"] = filterStatus;
+
         try
         {
             var client = _httpClientFactory.CreateClient("BackendApi");
             var books = await client.GetFromJsonAsync<List<LibraryBookDetails>>("api/library");
-            return View(books ?? new List<LibraryBookDetails>());
+            List<LibraryBookDetails> libraryBooks =
+                books ?? new List<LibraryBookDetails>();
+
+            if (all && filterStatus.HasValue)
+            {
+                libraryBooks = libraryBooks
+                    .Where(book => book.Status == filterStatus.Value)
+                    .ToList();
+            }
+
+            return View(libraryBooks);
         }
         catch (Exception)
         {
@@ -39,13 +58,23 @@ public class LibraryController : Controller
     }
 
     [HttpPost]
-    public async Task<IActionResult> MarkAsRead(string bookId)
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ChangeStatus(
+        string bookId,
+        ReadingStatus status,
+        bool all = false,
+        ReadingStatus? filterStatus = null)
     {
         string? userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
         if (userId == null)
         {
             return RedirectToAction("Login", "Account");
+        }
+
+        if (string.IsNullOrWhiteSpace(bookId) || !Enum.IsDefined(status))
+        {
+            return BadRequest();
         }
 
         var client = _httpClientFactory.CreateClient("BackendApi");
@@ -55,10 +84,15 @@ public class LibraryController : Controller
             new
             {
                 bookId,
-                status = "Read"
+                status = status.ToString()
             });
 
-        if (response.IsSuccessStatusCode)
+        if (!response.IsSuccessStatusCode)
+        {
+            return StatusCode((int)response.StatusCode);
+        }
+
+        if (status == ReadingStatus.Read)
         {
             var goalResponse = await client.GetAsync("api/goals/progress");
 
@@ -74,7 +108,7 @@ public class LibraryController : Controller
             }
         }
 
-        return RedirectToAction(nameof(Index));
+        return RedirectToAction(nameof(Index), new { all, filterStatus });
     }
 
     [HttpGet]

@@ -103,7 +103,13 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div class="book-actions">
                         ${libraryIds.has(book.id)
                             ? '<button class="add-to-library-btn" disabled>Added ✓</button>'
-                            : '<button class="add-to-library-btn">+ Add to library</button>'}
+                            : `<label class="reading-status-label" for="status-${escapeHtml(book.id)}">Reading status</label>
+                                <select id="status-${escapeHtml(book.id)}" class="reading-status-select">
+                                    <option value="WantToRead">Want to read</option>
+                                    <option value="CurrentlyReading">Currently reading</option>
+                                    <option value="Read">Read</option>
+                                </select>
+                                <button class="add-to-library-btn">+ Add to library</button>`}
                         <a class="write-review-btn" href="${reviewUrl(book)}">Write a review</a>
                     </div>
                 </div>
@@ -115,11 +121,11 @@ document.addEventListener('DOMContentLoaded', () => {
             const button = card.querySelector('.add-to-library-btn:not([disabled])');
             if (!button) return;
 
-            button.addEventListener('click', () => addToLibrary(books[index], button));
+            button.addEventListener('click', () => addToLibrary(books[index], card, button));
         });
     }
 
-    async function addToLibrary(book, button) {
+    async function addToLibrary(book, card, button) {
         if (!window.currentUserId) {
             window.location.href = '/Account/Login';
             return;
@@ -142,7 +148,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 },
                 body: JSON.stringify({
                     book: book,
-                    status: 'WantToRead'
+                    status: card.querySelector('.reading-status-select').value
                 })
             });
 
@@ -150,6 +156,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 throw new Error(`Server error: ${response.status}`);
             }
 
+            card.querySelector('.reading-status-select')?.remove();
+            card.querySelector('.reading-status-label')?.remove();
             button.textContent = 'Added ✓';
             button.disabled = true;
         } catch (err) {
