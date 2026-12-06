@@ -15,9 +15,9 @@ public sealed class BookHiveMetrics : IDisposable
             "bookhive_online_users",
             () => onlineUsers.OnlineCount,
             description: "Number of distinct users currenty connected");
-        
+
     }
 
     public void Dispose() => _meter.Dispose();
-    
+
 }
