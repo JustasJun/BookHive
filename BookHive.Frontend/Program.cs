@@ -17,9 +17,14 @@ builder.Services
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddTransient<BackendAuthHandler>();
 
+var backendBaseUrl =
+    builder.Configuration["BackendApi:BaseUrl"]
+    ?? "http://localhost:5254/";
+
 builder.Services.AddHttpClient("BackendApi", client =>
 {
-    client.BaseAddress = new Uri("http://localhost:5254/");
+    client.BaseAddress = new Uri(
+        $"{backendBaseUrl.TrimEnd('/')}/");
 })
 .AddHttpMessageHandler<BackendAuthHandler>();
 
