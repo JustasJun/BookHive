@@ -194,6 +194,8 @@
 
 .bookshelf-section {
     margin-top: 1.5rem;
+    width: calc(8 * 90px + 9rem);
+    max-width: calc(100vw - 2rem);
 }
 
 .bookshelf-section h2 {
@@ -207,18 +209,22 @@
     gap: 1rem;
     overflow-x: auto;
     padding: 1rem 1rem 0.75rem;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: calc(130px + 1.75rem + 7px);
     border-bottom: 7px solid var(--color-surface-dark);
     box-shadow: 0 4px 0 rgba(75, 46, 43, 0.16);
 }
 
 .bookshelf-book {
-    flex: 0 0 90px;
+    flex: 0 1 90px;
+    min-width: 90px;
     margin: 0;
 }
 
 .bookshelf-book img {
     display: block;
-    width: 90px;
+    width: 100%;
     height: 130px;
     object-fit: cover;
     border: 1px solid var(--color-border-strong);
@@ -240,6 +246,12 @@
 
 .bookshelf-link:hover {
     text-decoration: underline;
+}
+
+.bookshelf-empty {
+    color: var(--color-text-dark);
+    font-weight: 600;
+    font-size: 0.95rem;
 }
 
 .book-card button,

@@ -62,7 +62,7 @@ else if (!showAllBooks)
 
     @foreach (var status in Enum.GetValues<ReadingStatus>())
     {
-        var statusBooks = Model.Where(item => item.Status == status).ToList();
+        var statusBooks = Model.Where(item => item.Status == status).TakeLast(8).Reverse().ToList();
         var headingId = $"bookshelf-{status}";
 
         <section class="bookshelf-section" aria-labelledby="@headingId">
