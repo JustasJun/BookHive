@@ -91,10 +91,14 @@ builder.Services.AddAuthorization(options =>
 });
 
 
+string[] allowedOrigins = builder.Configuration
+    .GetSection("Cors:AllowedOrigins").Get<string[]>()
+    ?? new[] { "http://localhost:5176" };
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend", policy =>
-        policy.WithOrigins("http://localhost:5176")
+        policy.WithOrigins(allowedOrigins)
               .AllowAnyMethod()
               .AllowAnyHeader());
 });
@@ -112,6 +116,13 @@ builder.Services.AddHealthChecks()
     .AddDbContextCheck<BookHiveDbContext>(tags: new[] { "ready" });
 
 var app = builder.Build();
+
+if (!app.Environment.IsEnvironment("Testing"))
+{
+    using IServiceScope scope = app.Services.CreateScope();
+    BookHiveDbContext db = scope.ServiceProvider.GetRequiredService<BookHiveDbContext>();
+    await db.Database.MigrateAsync();
+}
 
 app.UseCors("AllowFrontend");
 
