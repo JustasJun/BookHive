@@ -1,3 +1,4 @@
+@inject IHttpClientFactory HttpClientFactory
 <!DOCTYPE html>
 <html lang="lt">
 <head>
@@ -9,7 +10,7 @@
     <script src="~/js/avatarFallback.js" asp-append-version="true"></script>
 
 </head>
-<body>
+<body data-api-base-url="@HttpClientFactory.CreateClient("BackendApi").BaseAddress">
     <header class="main-header">
         <div class="header-content">
             <a asp-controller="Home" asp-action="Index" class="brand-logo">BookHive</a>

@@ -1,5 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
-    const API_BASE_URL = 'http://localhost:5254';
+    const API_BASE_URL = (document.body.dataset.apiBaseUrl || 'http://localhost:5254').replace(/\/$/, '');
 
     const form = document.getElementById('searchForm');
     const resultsDiv = document.getElementById('results');
