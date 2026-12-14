@@ -206,3 +206,15 @@ To stop the monitoring services:
 ```bash
 docker compose -f monitoring/docker-compose.yml down
 ```
+
+### Alerts
+
+Grafana automatically provisions three alert rules:
+
+- **BackendDown** – Backend metrics are unavailable for 1 minute.
+- **HighErrorRate** – more than 5% of HTTP requests return server errors (5xx) for 2 minutes.
+- **HighResponseTime** – the 95th percentile of HTTP request duration exceeds 2 seconds for 2 minutes.
+
+Performance alerts require approximately 20 requests within the last 5 minutes to avoid unnecessary alerts during low traffic.
+
+Alert rules are evaluated every 30 seconds and can be viewed under Alerting → Alert rules in Grafana.
