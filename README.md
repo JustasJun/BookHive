@@ -43,8 +43,10 @@ BookHive.Backend follows a layered architecture:
 - __Exceptions__ contains the custom BookHiveException.
 - __Extensions__ contains extension methods and dependency injection registrations.
 - __Hubs__ contains SignalR functionality for online user presence.
+- __Observability__ contains custom application metrics used for monitoring.
   
 OpenLibraryClient retrieves book information from the external Open Library API.
+Database and external API operations use asynchronous programming (async/await). A generic repository reduces duplicated data access logic.
 
 ## Frontend
 
@@ -80,10 +82,16 @@ BookHive.Tests contains automated tests organized into:
 - xUnit
 - NSubstitute
 - Coverlet (code coverage)
+- GitHub Actions (CI)
+- OpenTelemetry
+- Prometheus
+- Grafana
+- Docker and Docker Compose
+- Render (deployment)
 
 ## Run
 
-Requires the .NET 10 SDK, PostgreSQL and EF Core CLI tools (dotnet ef).
+Requires the .NET 10 SDK and PostgreSQL.
 
 1. Set the database connection string (stored in user secrets, do not commit it):
 
@@ -105,14 +113,9 @@ Store the generated key using .NET User Secrets:
 ```powershell
 dotnet user-secrets set "Jwt:Key" "$key" --project BookHive.Backend
 ```
+Database migrations are applied automatically when the Backend starts.
 
-3. Create or update the database tables:
-
-```
-dotnet ef database update --project BookHive.Backend
-```
-
-4. Start the backend first, then the frontend, each in its own terminal:
+3. Start the backend first, then the frontend, each in its own terminal:
 
 ```
 dotnet run --project BookHive.Backend    # http://localhost:5254
@@ -135,15 +138,17 @@ Done:
 - Reading goals: set goals and time periods, track progress and pace, view goal history
 - Database: EF Core + PostgreSQL with migrations
 - Automated unit and integration tests
-
-Planned:
-
-- Custom shelves and detailed reading progress (pages / percent)
-- Badges and achievements
+- Custom shelves
+- Automatic database migrations
+- Continuous integration with automated tests and code formatting checks
+- Application monitoring with dashboards and alerts
+- Public deployment on Render
 
 ## Workflow
 
 All changes go through pull requests with a description of what was done and why, and at least one review from a teammate.
+GitHub Actions automatically verifies the build, runs automated tests,
+and checks code formatting.
 
 ## Authentication and Security
 
@@ -154,6 +159,8 @@ All changes go through pull requests with a description of what was done and why
 - Protected Backend endpoints require a valid Bearer token.
 - The Backend identifies the authenticated user using the validated JWT rather than trusting user IDs supplied in requests.
 - Public endpoints, such as book searches, do not require authentication.
+- SignalR connections use separate, purpose-specific presence tokens.
+- Presence tokens cannot be used to access regular protected API endpoints.
 
 ### Security notes
 
@@ -170,6 +177,7 @@ After configuring the key, run:
 ```powershell
 dotnet build
 dotnet test
+dotnet format --verify-no-changes
 ```
 
 Manually verify important user flows when relevant, including registration, login, profile editing, library operations, reviews, following other users, reading goals, and logout.
@@ -218,3 +226,11 @@ Grafana automatically provisions three alert rules:
 Performance alerts require approximately 20 requests within the last 5 minutes to avoid unnecessary alerts during low traffic.
 
 Alert rules are evaluated every 30 seconds and can be viewed under Alerting → Alert rules in Grafana.
+
+### Dashboard
+
+Grafana automatically provisions the BookHive monitoring dashboard,
+which displays online users, HTTP request rates, response times,
+server errors, and runtime metrics.
+
+The dashboard is available under Dashboards → BookHive.
