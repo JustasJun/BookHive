@@ -124,6 +124,12 @@ dotnet run --project BookHive.Frontend   # http://localhost:5176
 
 Open http://localhost:5176. The frontend needs the backend running to load any data.
 
+## Deployment
+
+BookHive is publicly available and hosted on Render.
+
+Live application: [BookHive](https://bookhive-frontend.onrender.com/)
+
 ## Status
 
 Done:
